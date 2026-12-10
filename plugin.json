@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "betterstack",
   "displayName": "Better Stack",
-  "description": "Investigate incidents, check who's on call, and query logs, metrics, traces, errors and RUM in Better Stack. Build dashboards and manage uptime monitors.",
-  "version": "2.0.1",
+  "description": "Cloud hosting, observability, error tracking, real user monitoring and incident management.",
+  "version": "2.1.0",
   "author": {
     "name": "Better Stack, Inc.",
     "url": "https://betterstack.com"
