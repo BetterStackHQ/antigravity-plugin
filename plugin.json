@@ -3,7 +3,7 @@
   "name": "betterstack",
   "displayName": "Better Stack",
   "description": "Cloud hosting, observability, error tracking, real user monitoring, incident management, AI SRE and an MCP server.",
-  "version": "3.1.9",
+  "version": "3.1.13",
   "author": {
     "name": "Better Stack, Inc.",
     "url": "https://betterstack.com"
