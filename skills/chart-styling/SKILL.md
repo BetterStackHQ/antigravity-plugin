@@ -1,6 +1,6 @@
 ---
 name: chart-styling
-description: Better Stack chart styling and advanced settings reference - series colors and order, number chart coloring thresholds, heatmap color categories, gauge bounds, y-axis tuning, custom units, and the per-key settings table with cross-setting gotchas. Load when configuring how a chart looks beyond defaults, or when unsure which settings key applies to a chart type.
+description: Better Stack chart styling and advanced settings reference - series colors and order, number and gauge chart coloring thresholds, heatmap color categories, gauge bounds, y-axis tuning, custom units, and the per-key settings table with cross-setting gotchas. Load when configuring how a chart looks beyond defaults, or when unsure which settings key applies to a chart type.
 ---
 
 # Chart Styling & Advanced Settings
@@ -44,6 +44,8 @@ For line/bar/scatter/pie charts:
 
 ## Number chart coloring
 
+Gauge charts take `high_green` and `high_red` too, coloring the arc and the value.
+
 `color_mode` colors the rendered value:
 
 | `color_mode`     | Effect                             | Companion settings                                                                                                     |
@@ -55,6 +57,8 @@ For line/bar/scatter/pie charts:
 
 Example — error-rate KPI that goes red when high: `{ "color_mode": "high_red", "color_upper_threshold": 5, "color_lower_threshold": 1 }`.
 
+Gauge example — page load seconds that go red when slow: `{ "min": 0, "max": 6, "color_mode": "high_red", "color_upper_threshold": 4, "color_lower_threshold": 2 }`.
+
 ## Heatmap colors
 
 - `heatmap_color_mode: "gradient"` (default) — cell color scales with the value.
@@ -64,7 +68,7 @@ Format the Y-axis labels with `series_unit` (same values as `unit`; pair with `s
 
 ## Gauge bounds
 
-`min` (default 0) and `max` (default 1) — set both explicitly. `max` is the goal/target value the gauge fills toward; when unset the renderer falls back to the data maximum, which makes the gauge always look full. For 0-1 percentage values use `unit: "percent"` with `max: 1`.
+`min` (default 0) and `max` (default 1) — set both explicitly. `max` is the goal/target value the gauge fills toward; when unset the renderer falls back to the data maximum, which makes the gauge always look full. For 0-1 percentage values use `unit: "percent"` with `max: 1`. To color the arc and the value, see Number chart coloring above (`high_green`/`high_red` only).
 
 ## Cross-setting gotchas
 

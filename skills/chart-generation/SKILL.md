@@ -227,7 +227,7 @@ Prefer `"shown_below"` placement. Options: `hidden`, `shown_below`, `shown_below
 | `number_chart`    | Coloring via `color_mode` (load `chart-styling` skill). **Series labels are never displayed** — the chart title is the only visible label - make title descriptive. **Include `{{time}}`** — number charts render a line-chart in background. |
 | `table_chart`     | See **Table Chart Settings** below                                                                                                                                                                                                            |
 | `pie_chart`       | Requires `series_column` and `value_columns`                                                                                                                                                                                                  |
-| `gauge_chart`     | `min` (default 0) and `max` (the goal value, default 1) — set both explicitly. For 0-1 percentage values use `unit: "percent"` with `max: 1`                                                                                                  |
+| `gauge_chart`     | `min` (default 0) and `max` (the goal value, default 1) — set both explicitly. For 0-1 percentage values use `unit: "percent"` with `max: 1`. Color the arc and value with `color_mode` `high_green`/`high_red` (`chart-styling` skill)       |
 | `heatmap_chart`   | `time_column` (X) + `x_axis_type`, `series_column` (Y) + `series_unit` (Y-label unit), single `value_columns` entry (cell color), `heatmap_color_mode` (`chart-styling` skill)                                                                |
 | `scatter_chart`   | `time_column` (X) + `x_axis_type`, `value_columns` (Y) + `y_axis_type`, `series_column` groups points, `point_size_column` sizes them (default `"size"`)                                                                                      |
 | `map_chart`       | Load `map-hierarchy-charts` skill                                                                                                                                                                                                             |
@@ -237,7 +237,7 @@ All charts support: `unit` (+ `custom_unit: true` for a literal suffix outside t
 
 ## Styling & advanced settings
 
-Series colors and order, number chart coloring thresholds, heatmap color categories (`heatmap_color_mode` + `value_categories`), gauge bounds, y-axis tuning (`y_axis_auto_range`, log scale), `show_previous_period`, and the full per-key settings reference with cross-setting gotchas: load the `chart-styling` skill.
+Series colors and order, number and gauge chart coloring thresholds, heatmap color categories (`heatmap_color_mode` + `value_categories`), gauge bounds, y-axis tuning (`y_axis_auto_range`, log scale), `show_previous_period`, and the full per-key settings reference with cross-setting gotchas: load the `chart-styling` skill.
 
 ## Bar Chart Configuration
 
