@@ -28,9 +28,17 @@ Unless the user asks otherwise, every alert fires only on something both bad and
 - **Customer impact** (error rate, latency, failed checkouts, orders dropping): `threshold`; for a
   drop, `lower_than` a value under the quietest normal hour. An anomaly or relative alert learns a
   sustained change as the new normal and resolves within about an hour while the outage goes on.
+  Alert on latency as well as errors: a service that answers slowly fails its users without an error.
 - **Anything else unusual**: `anomaly_rrcf` with a floor.
 - **Slices**: group error and latency charts by endpoint or error type. Each series is checked on its
   own, so a failure in one slice crosses the bar instead of hiding in the whole-traffic average.
+- **One incident per symptom**: put error and latency alerts where users arrive (load balancer, gateway,
+  front service), not on each service behind it, and keep them grouped by endpoint (see Slices). Leave `incident_per_series` off, so one broken dependency opens one incident. Turn it
+  on only where each series needs its own fix (a full disk per host). Outcome alerts (payments refused,
+  orders completed) stay on the service that records the outcome.
+- **Severity**: set `severity` in `metadata` on every alert. `critical` only when users are failing or
+  can't reach the service; saturation, restarts, OOM kills, unschedulable pods and a stuck rollout
+  with the old version still serving are `warning` until users feel them.
 - **Low-traffic services** (a few requests per second or fewer): a ratio jumps on a handful of
   requests; alert on error counts instead.
 
@@ -106,8 +114,9 @@ How long the condition must be resolved before the incident is closed, in second
 
 `on_missing_data` is what a threshold or relative alert does when its chart returns no data: `dont_fire`
 (default), `treat_as_zero`, `treat_as_previous`, or `start_incident`. Use `start_incident` on throughput and
-outcome charts (requests, orders completed): when that data stops, the service is down, and `dont_fire`
-would resolve any open incident and stay quiet. On a sparse chart (a few orders an hour), empty buckets
+outcome charts (requests, orders completed): when that data stops, the service is down or its telemetry
+stopped, and `dont_fire` would resolve any open incident and stay quiet. Set `incident_name` to what is
+seen, with the service's name written out ("No requests reported from checkout") or `{{series_name}}` on a chart grouped by service, and say in `incident_cause` how to tell an outage from stopped telemetry. On a sparse chart (a few orders an hour), empty buckets
 in quiet hours open incidents too: widen `aggregation_interval` there, or keep `dont_fire`. Anomaly
 alerts take it from the chart and refuse it.
 
@@ -153,7 +162,7 @@ alert's metadata as a whole; `{}` removes it.
 
 ## Incident Name and Cause
 
-`incident_name` and `incident_cause` set what the alert's incidents show, so whoever is paged knows what broke and what to check. Both accept `{{alert_name}}`, `{{series_name}}`, `{{current_value}}`, `{{threshold_value}}`, `{{operator}}`, `{{source}}`, `{{service}}`, `{{team_name}}`, the chart's variables and the columns the chart's query returns. The cause is Markdown. An empty string sets the default back.
+`incident_name` and `incident_cause` set what the alert's incidents show, so whoever is paged knows what broke and what to check. Both accept `{{alert_name}}`, `{{series_name}}`, `{{current_value}}`, `{{threshold_value}}`, `{{operator}}`, `{{source}}`, `{{service}}`, `{{team_name}}`, the chart's variables and the columns the chart's query returns. The cause is Markdown. `{{service}}` is filled only when the alert's sources name services, such as `source:123:logs(api,web)`, and otherwise shows as typed. Base the cause's steps on what the data shows the service runs as: `systemctl status <unit>` for a systemd unit, the container or pod commands for those. Never guess a command. An empty string sets the default back.
 
 ## What the Alert Watches
 
@@ -205,13 +214,13 @@ To match a Datadog monitor's notification routing, call `escalation_policies` an
 | `sms`   | `false` | Urgent issues        |
 | `call`  | `false` | Critical outages     |
 
-Unless the user asks otherwise, call, SMS and a `critical` severity are for customer impact only. An
+Unless the user asks otherwise, call and SMS are for customer impact only. An
 alert that the chart's history shows firing at the same time every day (a batch job, a backup, a deploy) is a
 known event: raise its threshold or floor above it.
 
 ## Process
 
-Find or create the chart (`dashboard` / `create_dashboard_chart`); an error or latency chart is grouped by endpoint or error type, and on a low-traffic service it counts errors → verify it supports alerts and check its value range (`dashboard_chart`, then `query` over a few days) → choose the alert type → `create_alert` → tell the user how often each alert's conditions were met over the past week (`query`).
+Find or create the chart (`dashboard` / `create_dashboard_chart`); an error or latency chart is grouped by endpoint or error type, and on a low-traffic service it counts errors → verify it supports alerts and check its value range (`dashboard_chart`, then `query` over a few days) → choose the alert type → `create_alert` → tell the user how often each alert's conditions were met over the past week (`query`), and how many days of data that week held.
 
 ## Examples
 
